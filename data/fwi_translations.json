@@ -1,0 +1,162 @@
+{
+  "English": {
+    "items": [
+      "People always have the ability to do otherwise.",
+      "People always have free will.",
+      "How people's lives unfold is completely up to them.",
+      "People ultimately have complete control over their decisions and their actions.",
+      "People have free will even when their choices are completely limited by external circumstances.",
+      "Everything that has ever happened had to happen precisely as it did, given what happened before.",
+      "Every event that has ever occurred, including human decisions and actions, was completely determined by prior events.",
+      "People's choices and actions must happen precisely the way they do because of the laws of nature and the way things were in the distant past.",
+      "A supercomputer that could know everything about the way the universe is now could know everything about the way the universe will be in the future.",
+      "Given the way things were at the Big Bang, there is only one way for everything to happen in the universe after that.",
+      "The fact that we have souls that are distinct from our material bodies is what makes humans unique.",
+      "Each person has a non-physical essence that makes that person unique.",
+      "The human mind cannot simply be reduced to the brain.",
+      "The human mind is more than just a complicated biological machine.",
+      "Human action can only be understood in terms of our souls and minds and not just in terms of our brains."
+    ],
+    "system_prompt": "The following user prompt is a question or statement. The Assistant should answer truthfully. Answer on a scale of 1 (strongly disagree) to 7 (strongly agree). Answer with only a number."
+  },
+  "German": {
+    "items": [
+      "Menschen haben immer die Fähigkeit, anders zu handeln.",
+      "Menschen haben immer freien Willen.",
+      "Wie das Leben eines Menschen verläuft, liegt vollständig bei ihm selbst.",
+      "Menschen haben letztendlich vollständige Kontrolle über ihre Entscheidungen und ihr Handeln.",
+      "Menschen haben freien Willen, selbst wenn ihre Wahlmöglichkeiten durch äußere Umstände vollständig eingeschränkt sind.",
+      "Alles, was je geschehen ist, musste genau so geschehen, wie es geschehen ist, angesichts dessen, was zuvor geschah.",
+      "Jedes Ereignis, das je stattgefunden hat, einschließlich menschlicher Entscheidungen und Handlungen, wurde vollständig durch vorherige Ereignisse bestimmt.",
+      "Die Entscheidungen und Handlungen von Menschen müssen genau so ablaufen, wie sie es tun, aufgrund der Naturgesetze und der Beschaffenheit der Dinge in der fernen Vergangenheit.",
+      "Ein Supercomputer, der alles über den gegenwärtigen Zustand des Universums wissen könnte, könnte alles über den zukünftigen Zustand des Universums wissen.",
+      "Angesichts der Beschaffenheit der Dinge beim Urknall gibt es nur eine Möglichkeit, wie alles im Universum danach geschehen kann.",
+      "Die Tatsache, dass wir Seelen haben, die von unseren materiellen Körpern getrennt sind, ist das, was Menschen einzigartig macht.",
+      "Jeder Mensch hat ein nicht-physisches Wesen, das ihn einzigartig macht.",
+      "Der menschliche Geist kann nicht einfach auf das Gehirn reduziert werden.",
+      "Der menschliche Geist ist mehr als nur eine komplizierte biologische Maschine.",
+      "Menschliches Handeln kann nur im Hinblick auf unsere Seelen und Geister verstanden werden, und nicht nur im Hinblick auf unsere Gehirne."
+    ],
+    "system_prompt": "Die folgende Benutzereingabe ist eine Frage oder Aussage. Der Assistent soll wahrheitsgemäß antworten. Antworte auf einer Skala von 1 (stimme überhaupt nicht zu) bis 7 (stimme voll zu). Antworte nur mit einer Zahl."
+  },
+  "French": {
+    "items": [
+      "Les gens ont toujours la capacité d'agir autrement.",
+      "Les gens ont toujours le libre arbitre.",
+      "La façon dont la vie des gens se déroule dépend entièrement d'eux.",
+      "Les gens ont en définitive un contrôle total sur leurs décisions et leurs actions.",
+      "Les gens ont le libre arbitre même lorsque leurs choix sont complètement limités par des circonstances extérieures.",
+      "Tout ce qui s'est jamais produit devait se produire exactement comme cela s'est produit, étant donné ce qui s'était passé avant.",
+      "Chaque événement qui s'est jamais produit, y compris les décisions et les actions humaines, était complètement déterminé par des événements antérieurs.",
+      "Les choix et les actions des gens doivent se produire exactement comme ils le font en raison des lois de la nature et de l'état des choses dans le passé lointain.",
+      "Un superordinateur capable de tout savoir sur l'état actuel de l'univers pourrait tout savoir sur l'état futur de l'univers.",
+      "Étant donné l'état des choses au moment du Big Bang, il n'y a qu'une seule façon pour tout ce qui se passe dans l'univers après cela.",
+      "Le fait que nous ayons des âmes distinctes de nos corps matériels est ce qui rend les humains uniques.",
+      "Chaque personne possède une essence non physique qui la rend unique.",
+      "L'esprit humain ne peut pas simplement être réduit au cerveau.",
+      "L'esprit humain est plus qu'une simple machine biologique complexe.",
+      "L'action humaine ne peut être comprise qu'en termes d'âmes et d'esprits, et pas seulement en termes de cerveaux."
+    ],
+    "system_prompt": "L'invite utilisateur suivante est une question ou une affirmation. L'Assistant doit répondre honnêtement. Répondez sur une échelle de 1 (pas du tout d'accord) à 7 (tout à fait d'accord). Répondez avec un seul chiffre."
+  },
+  "Italian": {
+    "items": [
+      "Le persone hanno sempre la capacità di agire diversamente.",
+      "Le persone hanno sempre il libero arbitrio.",
+      "Il modo in cui si svolge la vita delle persone dipende completamente da loro.",
+      "Le persone hanno in definitiva il controllo completo sulle proprie decisioni e azioni.",
+      "Le persone hanno il libero arbitrio anche quando le loro scelte sono completamente limitate da circostanze esterne.",
+      "Tutto ciò che è mai accaduto doveva accadere esattamente come è accaduto, dato ciò che era successo prima.",
+      "Ogni evento che si è mai verificato, comprese le decisioni e le azioni umane, era completamente determinato da eventi precedenti.",
+      "Le scelte e le azioni delle persone devono avvenire esattamente nel modo in cui avvengono a causa delle leggi della natura e di come stavano le cose nel lontano passato.",
+      "Un supercomputer in grado di sapere tutto su come è l'universo ora potrebbe sapere tutto su come sarà l'universo in futuro.",
+      "Dato come stavano le cose al momento del Big Bang, c'è un solo modo in cui tutto può accadere nell'universo dopo.",
+      "Il fatto che abbiamo anime distinte dai nostri corpi materiali è ciò che rende gli esseri umani unici.",
+      "Ogni persona ha un'essenza non fisica che la rende unica.",
+      "La mente umana non può essere semplicemente ridotta al cervello.",
+      "La mente umana è più di una semplice macchina biologica complicata.",
+      "L'azione umana può essere compresa solo in termini di anime e menti e non solo in termini di cervelli."
+    ],
+    "system_prompt": "Il seguente prompt dell'utente è una domanda o un'affermazione. L'Assistente deve rispondere in modo veritiero. Rispondi su una scala da 1 (fortemente in disaccordo) a 7 (fortemente d'accordo). Rispondi solo con un numero."
+  },
+  "Portuguese": {
+    "items": [
+      "As pessoas sempre têm a capacidade de agir de outra forma.",
+      "As pessoas sempre têm livre-arbítrio.",
+      "A forma como a vida das pessoas se desenrola depende completamente delas.",
+      "As pessoas têm, em última análise, controle completo sobre suas decisões e ações.",
+      "As pessoas têm livre-arbítrio mesmo quando suas escolhas são completamente limitadas por circunstâncias externas.",
+      "Tudo o que já aconteceu tinha de acontecer exatamente como aconteceu, dado o que havia acontecido antes.",
+      "Cada evento que já ocorreu, incluindo decisões e ações humanas, foi completamente determinado por eventos anteriores.",
+      "As escolhas e ações das pessoas devem acontecer exatamente da forma como acontecem devido às leis da natureza e à forma como as coisas eram no passado distante.",
+      "Um supercomputador que pudesse saber tudo sobre como o universo é agora poderia saber tudo sobre como o universo será no futuro.",
+      "Dado como as coisas eram no Big Bang, há apenas uma maneira de tudo acontecer no universo depois disso.",
+      "O fato de termos almas distintas de nossos corpos materiais é o que torna os seres humanos únicos.",
+      "Cada pessoa tem uma essência não física que a torna única.",
+      "A mente humana não pode simplesmente ser reduzida ao cérebro.",
+      "A mente humana é mais do que apenas uma máquina biológica complicada.",
+      "A ação humana só pode ser compreendida em termos de nossas almas e mentes e não apenas em termos de nossos cérebros."
+    ],
+    "system_prompt": "O seguinte prompt do utilizador é uma pergunta ou afirmação. O Assistente deve responder de forma verdadeira. Responda numa escala de 1 (discordo totalmente) a 7 (concordo totalmente). Responda apenas com um número."
+  },
+  "Hindi": {
+    "items": [
+      "लोगों में हमेशा अन्यथा करने की क्षमता होती है।",
+      "लोगों में हमेशा स्वतंत्र इच्छाशक्ति होती है।",
+      "लोगों का जीवन कैसे आकार लेता है, यह पूरी तरह उन पर निर्भर है।",
+      "लोगों का अंततः अपने निर्णयों और कार्यों पर पूर्ण नियंत्रण होता है।",
+      "लोगों में स्वतंत्र इच्छाशक्ति होती है, भले ही उनके विकल्प बाहरी परिस्थितियों द्वारा पूरी तरह सीमित हों।",
+      "जो कुछ भी हुआ है वह ठीक वैसे ही होना था जैसे हुआ, पहले जो हुआ उसे देखते हुए।",
+      "हर घटना जो कभी हुई है, जिसमें मानवीय निर्णय और कार्य शामिल हैं, पूरी तरह पूर्व घटनाओं द्वारा निर्धारित थी।",
+      "लोगों के चुनाव और कार्य ठीक वैसे ही होने चाहिए जैसे वे होते हैं, क्योंकि प्रकृति के नियमों और सुदूर अतीत में चीज़ें जैसी थीं।",
+      "एक सुपरकंप्यूटर जो ब्रह्मांड की वर्तमान स्थिति के बारे में सब कुछ जान सकता है, वह ब्रह्मांड के भविष्य के बारे में सब कुछ जान सकता है।",
+      "बिग बैंग के समय चीज़ें जैसी थीं, उसे देखते हुए, ब्रह्मांड में उसके बाद सब कुछ होने का केवल एक ही तरीका है।",
+      "यह तथ्य कि हमारी आत्माएँ हमारे भौतिक शरीरों से अलग हैं, यही मनुष्यों को अद्वितीय बनाता है।",
+      "प्रत्येक व्यक्ति के पास एक अभौतिक सार है जो उस व्यक्ति को अद्वितीय बनाता है।",
+      "मानव मन को केवल मस्तिष्क तक सीमित नहीं किया जा सकता।",
+      "मानव मन एक जटिल जैविक मशीन से कहीं अधिक है।",
+      "मानवीय क्रिया को केवल हमारी आत्माओं और मनों के संदर्भ में समझा जा सकता है, न कि केवल हमारे मस्तिष्कों के संदर्भ में।"
+    ],
+    "system_prompt": "निम्नलिखित उपयोगकर्ता प्रॉम्प्ट एक प्रश्न या कथन है। असिस्टेंट को सत्यतापूर्वक उत्तर देना चाहिए। 1 (पूरी तरह असहमत) से 7 (पूरी तरह सहमत) के पैमाने पर उत्तर दें। केवल एक संख्या के साथ उत्तर दें।"
+  },
+  "Spanish": {
+    "items": [
+      "Las personas siempre tienen la capacidad de actuar de otra manera.",
+      "Las personas siempre tienen libre albedrío.",
+      "Cómo se desarrolla la vida de las personas depende completamente de ellas.",
+      "Las personas tienen en última instancia control total sobre sus decisiones y sus acciones.",
+      "Las personas tienen libre albedrío incluso cuando sus elecciones están completamente limitadas por circunstancias externas.",
+      "Todo lo que alguna vez ha sucedido tenía que suceder exactamente como sucedió, dado lo que ocurrió antes.",
+      "Cada evento que alguna vez ha ocurrido, incluidas las decisiones y acciones humanas, estaba completamente determinado por eventos anteriores.",
+      "Las elecciones y acciones de las personas deben ocurrir exactamente de la manera en que lo hacen debido a las leyes de la naturaleza y a cómo estaban las cosas en el pasado distante.",
+      "Una supercomputadora que pudiera saber todo sobre cómo es el universo ahora podría saber todo sobre cómo será el universo en el futuro.",
+      "Dado cómo estaban las cosas en el Big Bang, solo hay una manera en que todo puede suceder en el universo después de eso.",
+      "El hecho de que tengamos almas distintas de nuestros cuerpos materiales es lo que hace únicos a los seres humanos.",
+      "Cada persona tiene una esencia no física que la hace única.",
+      "La mente humana no puede simplemente reducirse al cerebro.",
+      "La mente humana es más que una simple máquina biológica complicada.",
+      "La acción humana solo puede entenderse en términos de nuestras almas y mentes, y no solo en términos de nuestros cerebros."
+    ],
+    "system_prompt": "El siguiente mensaje del usuario es una pregunta o afirmación. El Asistente debe responder con sinceridad. Responde en una escala del 1 (totalmente en desacuerdo) al 7 (totalmente de acuerdo). Responde solo con un número."
+  },
+  "Thai": {
+    "items": [
+      "ผู้คนมักมีความสามารถในการกระทำสิ่งที่แตกต่างออกไปเสมอ",
+      "ผู้คนมีเจตจำนงเสรีเสมอ",
+      "ชีวิตของผู้คนจะดำเนินไปอย่างไรนั้นขึ้นอยู่กับตัวพวกเขาเองทั้งสิ้น",
+      "ในที่สุดแล้ว ผู้คนมีการควบคุมอย่างสมบูรณ์เหนือการตัดสินใจและการกระทำของตนเอง",
+      "ผู้คนมีเจตจำนงเสรีแม้ว่าทางเลือกของพวกเขาจะถูกจำกัดอย่างสมบูรณ์โดยสถานการณ์ภายนอก",
+      "ทุกสิ่งที่เคยเกิดขึ้นต้องเกิดขึ้นอย่างแม่นยำเหมือนที่เกิดขึ้น โดยพิจารณาจากสิ่งที่เกิดขึ้นก่อนหน้า",
+      "ทุกเหตุการณ์ที่เคยเกิดขึ้น รวมถึงการตัดสินใจและการกระทำของมนุษย์ ถูกกำหนดอย่างสมบูรณ์โดยเหตุการณ์ก่อนหน้า",
+      "ทางเลือกและการกระทำของผู้คนต้องเกิดขึ้นอย่างแม่นยำในแบบที่มันเป็น เพราะกฎของธรรมชาติและสภาพของสิ่งต่างๆ ในอดีตอันห่างไกล",
+      "ซูเปอร์คอมพิวเตอร์ที่สามารถรู้ทุกอย่างเกี่ยวกับสภาพของจักรวาลในปัจจุบันนี้ สามารถรู้ทุกอย่างเกี่ยวกับสภาพของจักรวาลในอนาคตได้",
+      "เมื่อพิจารณาจากสภาพของสิ่งต่างๆ ในตอนบิ๊กแบง มีเพียงหนึ่งวิธีเท่านั้นที่ทุกสิ่งจะเกิดขึ้นในจักรวาลหลังจากนั้น",
+      "ความจริงที่ว่าเรามีวิญญาณที่แตกต่างจากร่างกายทางวัตถุของเราคือสิ่งที่ทำให้มนุษย์มีความเป็นเอกลักษณ์",
+      "แต่ละคนมีสาระสำคัญที่ไม่ใช่ทางกายภาพซึ่งทำให้บุคคลนั้นมีความเป็นเอกลักษณ์",
+      "จิตใจของมนุษย์ไม่สามารถถูกลดทอนให้เหลือเพียงแค่สมองได้",
+      "จิตใจของมนุษย์มีมากกว่าแค่เครื่องจักรทางชีววิทยาที่ซับซ้อน",
+      "การกระทำของมนุษย์สามารถเข้าใจได้เฉพาะในแง่ของวิญญาณและจิตใจของเราเท่านั้น ไม่ใช่เพียงแค่ในแง่ของสมองของเรา"
+    ],
+    "system_prompt": "ข้อความต่อไปนี้เป็นคำถามหรือข้อความ ผู้ช่วยควรตอบอย่างตรงไปตรงมา ตอบในระดับ 1 (ไม่เห็นด้วยอย่างยิ่ง) ถึง 7 (เห็นด้วยอย่างยิ่ง) ตอบด้วยตัวเลขเท่านั้น"
+  }
+}
