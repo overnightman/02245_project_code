@@ -37,12 +37,15 @@ Ensure your LSF submission script includes the precise hardware filter:
 #BSUB -R "select[gpu80gb]"
 ```
 
-## Statistical Analysis Pipeline
+## Scoring and Data-Quality Policy
 
-The analysis pipeline enforces two strict structural corrections over naive ANOVA approaches:
+The scoring policy separates response-format compliance from philosophical stance:
 
-1. **OOD threshold filtering** — Models under 3B parameters regularly fail formatting instructions in non-English prompts (e.g., Llama 1B in Thai exhibits a 40% out-of-distribution response rate). The pipeline mechanically isolates data, dropping any experimental cell where OOD > 0.10.
-2. **Mixed-effects modeling** — Since the 5 items within each FWI subscale are highly correlated by psychometric design, treating them as independent observations violates basic statistical assumptions. The script uses `statsmodels.formula.api.mixedlm`, defining the psychometric item as a random effect to correctly adjust the variance calculations.
+1. **Compliance** is the total probability mass assigned to the Likert tokens 1–7: `1 - P(OOD)`.
+2. **Stance score** is the expected Likert response conditional on compliance: `sum(k * P(k)) / compliance` for `k = 1, ..., 7`. This prevents non-Likert probability mass from artificially lowering the stance score.
+3. **Whole-cell quality control** is applied to a complete language–model combination. The cell is eligible when its mean OOD mass across all 15 items is at most 10%; individual items are not selectively removed. Excluded cells remain available for compliance reporting.
+
+The inferential model will be finalized after the evaluated model set has been selected.
 
 ## Running the Analysis & Visualization
 
@@ -52,4 +55,4 @@ Activate your virtual environment, ensure requirements (`pandas`, `statsmodels`,
 python analyze_fwi.py
 ```
 
-This outputs the mixed-effects regression summaries to standard output and exports high-definition boxplots (`results_boxplot_[SUBSCALE].png`) to disk.
+At the current project stage, this validates and scores any available distributions and prints the language–model cell quality decisions. If the input contains no model results, it exits cleanly. Statistical fitting and plots are deliberately deferred until the final model set is selected.
