@@ -168,7 +168,9 @@ def main():
                     print(f"  OOD={dist[7]:.3f}  [{likert_str}]")
                 except Exception as e:
                     print(f"  [ERROR: {e}]")
-                    dist = [None] * 8   # sentinel so the index still aligns
+                    # desactivate sentinel 
+                    # dist = [None] * 8
+                    raise RuntimeError(f"Fatal inference failure on item {item_idx}: {e}") from e
 
             results.append(dist)
 
