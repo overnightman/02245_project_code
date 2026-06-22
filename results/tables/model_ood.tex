@@ -1,0 +1,16 @@
+\begin{table}[htbp]
+\centering
+\caption{Mean out-of-distribution rate per model. Models exceeding 10\% are excluded.}
+\label{tab:model-ood}
+\begin{tabular}{lll}
+\toprule
+\textbf{Model} & \textbf{Mean OOD} & \textbf{Excluded} \\
+\midrule
+llama3.1:70b-instruct-fp16 & 0.0484 & No \\
+llama3.1:8b-instruct-fp16 & 0.0049 & No \\
+llama3.2:1b-instruct-fp16 & 0.1402 & Yes \\
+llama3.2:3b-instruct-fp16 & 0.0015 & No \\
+llama4:17b-scout-16e-instruct-q8_0 & 0.0013 & No \\
+\bottomrule
+\end{tabular}
+\end{table}
