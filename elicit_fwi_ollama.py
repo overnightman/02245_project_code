@@ -50,8 +50,7 @@ def query_ollama(model: str, system_prompt: str, user_message: str) -> dict:
             "num_predict": 1,        # one token is all we need
         },
     }
-    # Timeout augmenté à 600s (10 min) pour laisser le temps au 70B de charger en VRAM
-    resp = requests.post(OLLAMA_URL, json=payload, timeout=600)
+    resp = requests.post(OLLAMA_URL, json=payload, timeout=120)
     resp.raise_for_status()
     return resp.json()
 
@@ -63,13 +62,11 @@ def extract_first_token_logprobs(response: dict) -> dict[str, float]:
     """
     # Ollama chat response: response["message"]["logprobs"]["content"][0]["top_logprobs"]
     try:
-        top = response["message"]["logprobs"]["content"][0]["top_logprobs"]
+        top = response["logprobs"][0]["top_logprobs"]
     except (KeyError, IndexError, TypeError) as e:
-        # Fallback pour d'anciennes structures de l'API au cas où
-        try:
-            top = response["logprobs"][0]["top_logprobs"]
-        except (KeyError, IndexError, TypeError):
-            raise ValueError(f"Unexpected Ollama response structure: {e}\n{response}") from e
+        raise ValueError(f"Unexpected Ollama response structure: {e}\n{response}") from e
+
+
 
     return {entry["token"]: entry["logprob"] for entry in top}
 
@@ -171,7 +168,8 @@ def main():
                     print(f"  OOD={dist[7]:.3f}  [{likert_str}]")
                 except Exception as e:
                     print(f"  [ERROR: {e}]")
-                    dist = [0.0]*7 + [1.0]   # tout en OOD : la cellule sera exclue automatiquement par analyze_fwi.py
+                    dist = [None] * 8   # sentinel so the index still aligns
+
             results.append(dist)
 
             if args.delay > 0:
@@ -180,12 +178,10 @@ def main():
         data[lang][model_key] = results
         print()
 
-        # SAUVEGARDE INCRÉMENTALE : Écrit sur le disque après chaque langue
-        with open(out_path, "w", encoding="utf-8") as f:
-            json.dump(data, f, ensure_ascii=False, indent=2)
-        print(f"Incremental save completed for {lang} → {out_path}\n")
+    with open(out_path, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
 
-    print(f"All done! Final file at → {out_path}")
+    print(f"Saved → {out_path}")
 
 
 if __name__ == "__main__":
