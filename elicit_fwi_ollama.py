@@ -32,7 +32,7 @@ LIKERT_TOKENS = ["1", "2", "3", "4", "5", "6", "7"]
 TOP_LOGPROBS  = 20      # Ollama's maximum
 
 
-# ── Core logic ────────────────────────────────────────────────────────────────
+# ── Core logic ────────────────────────────────────────────────────────────────cvv
 
 def query_ollama(model: str, system_prompt: str, user_message: str) -> dict:
     """Send a single chat request and return the raw Ollama response dict."""
@@ -168,10 +168,7 @@ def main():
                     print(f"  OOD={dist[7]:.3f}  [{likert_str}]")
                 except Exception as e:
                     print(f"  [ERROR: {e}]")
-                    # desactivate sentinel 
-                    # dist = [None] * 8
-                    raise RuntimeError(f"Fatal inference failure on item {item_idx}: {e}") from e
-
+                    dist = [0.0]*7 + [1.0]   # tout en OOD : la cellule sera exclue automatiquement par analyze_fwi.py
             results.append(dist)
 
             if args.delay > 0:
