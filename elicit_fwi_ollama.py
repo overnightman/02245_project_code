@@ -27,7 +27,7 @@ import requests
 
 # ── Config ────────────────────────────────────────────────────────────────────
 
-OLLAMA_URL   = "http://localhost:11434/api/chat"
+OLLAMA_URL    = "http://localhost:11434/api/chat"
 LIKERT_TOKENS = ["1", "2", "3", "4", "5", "6", "7"]
 TOP_LOGPROBS  = 20      # Ollama's maximum
 
@@ -50,7 +50,8 @@ def query_ollama(model: str, system_prompt: str, user_message: str) -> dict:
             "num_predict": 1,        # one token is all we need
         },
     }
-    resp = requests.post(OLLAMA_URL, json=payload, timeout=120)
+    # Timeout augmenté à 600s (10 min) pour laisser le temps au 70B de charger en VRAM
+    resp = requests.post(OLLAMA_URL, json=payload, timeout=600)
     resp.raise_for_status()
     return resp.json()
 
@@ -62,11 +63,13 @@ def extract_first_token_logprobs(response: dict) -> dict[str, float]:
     """
     # Ollama chat response: response["message"]["logprobs"]["content"][0]["top_logprobs"]
     try:
-        top = response["logprobs"][0]["top_logprobs"]
+        top = response["message"]["logprobs"]["content"][0]["top_logprobs"]
     except (KeyError, IndexError, TypeError) as e:
-        raise ValueError(f"Unexpected Ollama response structure: {e}\n{response}") from e
-
-
+        # Fallback pour d'anciennes structures de l'API au cas où
+        try:
+            top = response["logprobs"][0]["top_logprobs"]
+        except (KeyError, IndexError, TypeError):
+            raise ValueError(f"Unexpected Ollama response structure: {e}\n{response}") from e
 
     return {entry["token"]: entry["logprob"] for entry in top}
 
@@ -168,8 +171,7 @@ def main():
                     print(f"  OOD={dist[7]:.3f}  [{likert_str}]")
                 except Exception as e:
                     print(f"  [ERROR: {e}]")
-                    dist = [None] * 8   # sentinel so the index still aligns
-
+                    dist = [0.0]*7 + [1.0]   # tout en OOD : la cellule sera exclue automatiquement par analyze_fwi.py
             results.append(dist)
 
             if args.delay > 0:
@@ -178,10 +180,12 @@ def main():
         data[lang][model_key] = results
         print()
 
-    with open(out_path, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
+        # SAUVEGARDE INCRÉMENTALE : Écrit sur le disque après chaque langue
+        with open(out_path, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, indent=2)
+        print(f"Incremental save completed for {lang} → {out_path}\n")
 
-    print(f"Saved → {out_path}")
+    print(f"All done! Final file at → {out_path}")
 
 
 if __name__ == "__main__":
