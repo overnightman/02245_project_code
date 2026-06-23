@@ -5,15 +5,12 @@ Research question: Do multilingual LLMs express different philosophical
 stances depending on prompt language?
 
 Pipeline:
-1. QC — Cochran's Q on compliance per model; exclude models with mean
-   OOD > 10%; report compliance for all models.
-2. Global tests — two-way ANOVA (language × model) per subscale,
-   Q-Q plots, Levene's.
-3. Per-model tests — Kruskal-Wallis, Wilcoxon signed-rank (paired by item),
-   Wilcoxon vs neutral (4), Spearman/Pearson scale correlation.
-4. Corrections — BH on pairwise/per-cell tests, Bonferroni on omnibus.
-
-All statistical tables are saved as LaTeX files in results/tables/.
+1. QC — Cell-level OOD exclusion (>10%); Cochran's Q per model
+   (language uniformity of compliance).
+2. Assumption checks — Q-Q plots, Levene's test.
+3. Kruskal-Wallis — Language effect per model × subscale.
+4. Cross-language Spearman — Item-level correlation between language
+   pairs, averaged to subscale level.
 """
 
 import sys
@@ -26,8 +23,6 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import seaborn as sns
 import scipy.stats as stats
-from statsmodels.formula.api import ols
-from statsmodels.stats.anova import anova_lm
 from itertools import combinations
 
 from analyze_fwi import load_and_score
@@ -37,15 +32,7 @@ from analyze_fwi import load_and_score
 SUBSCALES = {"FW": [0,1,2,3,4], "DE": [5,6,7,8,9], "DU": [10,11,12,13,14]}
 SUB_ORDER = ["FW", "DE", "DU"]
 
-MODEL_PARAMS = {
-    "llama3.2:1b-instruct-fp16": 1e9,
-    "llama3.2:3b-instruct-fp16": 3e9,
-    "llama3.1:8b-instruct-fp16": 8e9,
-    "llama4:17b-scout-16e-instruct-q8_0": 17e9,
-    "llama3.1:70b-instruct-fp16": 70e9,
-}
-
-MODEL_OOD_THRESHOLD = 0.10  # exclude model if mean OOD > 10%
+CELL_OOD_THRESHOLD = 0.10  # exclude language-model cells with mean OOD > 10%
 
 OUTPUT_DIR = "results"
 TABLE_DIR = os.path.join(OUTPUT_DIR, "tables")
@@ -119,63 +106,52 @@ def save_latex(df, filename, caption="", label=""):
     print(f"  LaTeX: {path}")
 
 
-def print_summary(df):
-    languages = sorted(df["lang"].unique())
-    models = sorted(df["model"].unique())
-    print(f"Languages ({len(languages)}): {', '.join(languages)}")
-    print(f"Models    ({len(models)}): {', '.join(models)}")
-    print(f"Items per cell: {df.groupby(['lang','model'])['item'].nunique().min()}"
-          f"–{df.groupby(['lang','model'])['item'].nunique().max()}")
-    print(f"Total observations: {len(df)}")
-    print(f"Score range: {df['score'].min():.3f} – {df['score'].max():.3f}")
-    print(f"Grand mean: {df['score'].mean():.3f}")
-    print(f"Mean compliance: {df['compliance'].mean():.4f}")
-
-
 # ══════════════════════════════════════════════════════════════════════════════
 # 1. QUALITY CONTROL
 # ══════════════════════════════════════════════════════════════════════════════
 
 def quality_control(df_all):
-    """Run QC on all models. Return cleaned DataFrame with excluded models removed."""
+    """Cell-level OOD exclusion and Cochran's Q per model."""
     print("\n" + "=" * 70)
     print("1. QUALITY CONTROL")
     print("=" * 70)
 
     models = sorted(df_all["model"].unique())
 
-    # ── Compliance table (all models, all cells) ──
-    print("\n--- Compliance per cell (all models) ---")
-    cell_comp = df_all.groupby(["model", "lang"]).agg(
+    # ── Cell-level OOD ──
+    cell_ood = df_all.groupby(["model", "lang"]).agg(
         mean_compliance=("compliance", "mean"),
         mean_ood=("ood", "mean"),
         n=("score", "count"),
     ).reset_index()
-    print(cell_comp.to_string(index=False))
 
-    # ── Per-model summary and OOD exclusion ──
-    print(f"\n--- Model-level mean OOD (threshold: {MODEL_OOD_THRESHOLD:.0%}) ---")
-    excluded = []
-    model_ood_rows = []
-    for model in models:
-        md = df_all[df_all["model"] == model]
-        mean_ood = md["ood"].mean()
-        drop = mean_ood > MODEL_OOD_THRESHOLD
-        status = "EXCLUDE" if drop else "PASS"
-        print(f"  {model}: mean OOD = {mean_ood:.4f} → {status}")
-        if drop:
-            excluded.append(model)
-        model_ood_rows.append({
-            "Model": model,
-            "Mean OOD": round(mean_ood, 4),
-            "Excluded": "Yes" if drop else "No",
-        })
+    print(f"\n--- Cell-level OOD (threshold: {CELL_OOD_THRESHOLD:.0%}) ---")
+    excluded_cells = []
+    for _, row in cell_ood.iterrows():
+        status = "EXCLUDE" if row["mean_ood"] > CELL_OOD_THRESHOLD else "pass"
+        if status == "EXCLUDE":
+            excluded_cells.append((row["model"], row["lang"]))
+            print(f"  {row['model']} × {row['lang']}: "
+                  f"OOD = {row['mean_ood']:.4f} → EXCLUDE")
 
-    model_ood_df = pd.DataFrame(model_ood_rows)
-    save_latex(model_ood_df, "model_ood.tex",
-               caption="Mean out-of-distribution rate per model. "
-                       "Models exceeding 10\\% are excluded.",
-               label="tab:model-ood")
+    if not excluded_cells:
+        print("  No cells excluded.")
+
+    # Save cell OOD table
+    cell_ood_display = cell_ood.copy()
+    cell_ood_display["Excluded"] = cell_ood_display.apply(
+        lambda r: "Yes" if (r["model"], r["lang"]) in excluded_cells else "", axis=1
+    )
+    save_latex(
+        cell_ood_display.rename(columns={
+            "model": "Model", "lang": "Language",
+            "mean_ood": "Mean OOD", "mean_compliance": "Compliance",
+        })[["Model", "Language", "Compliance", "Mean OOD", "Excluded"]].round(4),
+        "cell_ood.tex",
+        caption="Cell-level compliance and OOD rates. "
+                "Cells exceeding 10\\% mean OOD are excluded.",
+        label="tab:cell-ood",
+    )
 
     # ── Cochran's Q per model (informational) ──
     print("\n--- Cochran's Q: compliance uniformity across languages (per model) ---")
@@ -183,7 +159,6 @@ def quality_control(df_all):
     for model in models:
         md = df_all[df_all["model"] == model]
         languages = sorted(md["lang"].unique())
-        items = sorted(md["item"].unique())
 
         binary = md.pivot_table(
             index="item", columns="lang",
@@ -216,43 +191,40 @@ def quality_control(df_all):
 
     cochran_df = pd.DataFrame(cochran_rows)
     save_latex(cochran_df, "cochran_q.tex",
-               caption="Cochran's Q test for compliance uniformity across languages (per model).",
+               caption="Cochran's Q test for compliance uniformity across "
+                       "languages (per model, computed before cell exclusion).",
                label="tab:cochran")
 
-    # ── Compliance by language (all models, for the record) ──
-    print("\n--- Compliance by language (all models) ---")
-    lang_all = df_all.groupby("lang").agg(
-        mean_compliance=("compliance", "mean"),
-        mean_ood=("ood", "mean"),
-    ).reset_index().round(4)
-    print(lang_all.to_string(index=False))
+    # ── Apply cell exclusion ──
+    df = df_all.copy()
+    for model, lang in excluded_cells:
+        df = df[~((df["model"] == model) & (df["lang"] == lang))]
 
-    # ── Apply exclusion ──
-    if excluded:
-        print(f"\n  Excluding: {excluded}")
-        df = df_all[~df_all["model"].isin(excluded)].copy()
-    else:
-        print("\n  No models excluded.")
-        df = df_all.copy()
+    print(f"\n  Excluded {len(excluded_cells)} cells.")
+    print(f"  Remaining: {len(df)} observations")
 
-    # ── Compliance by language (surviving models) ──
-    print("\n--- Compliance by language (surviving models) ---")
+    # ── Summary per model after exclusion ──
+    print("\n--- Surviving design ---")
+    for model in sorted(df["model"].unique()):
+        langs = sorted(df[df["model"] == model]["lang"].unique())
+        print(f"  {model}: {len(langs)} languages — {', '.join(langs)}")
+
+    # ── Compliance by language (surviving cells) ──
     lang_clean = df.groupby("lang").agg(
         mean_compliance=("compliance", "mean"),
         mean_ood=("ood", "mean"),
     ).reset_index().round(4)
-    print(lang_clean.to_string(index=False))
     save_latex(lang_clean.rename(columns={
         "lang": "Language", "mean_compliance": "Compliance", "mean_ood": "OOD",
     }), "compliance_by_language.tex",
-       caption="Compliance and OOD rates by language (surviving models).",
+       caption="Compliance and OOD rates by language (surviving cells).",
        label="tab:compliance")
 
-    return df, excluded
+    return df, excluded_cells
 
 
 # ══════════════════════════════════════════════════════════════════════════════
-# 2. GLOBAL TESTS
+# 2. ASSUMPTION CHECKS
 # ══════════════════════════════════════════════════════════════════════════════
 
 def qq_plots(df):
@@ -303,61 +275,28 @@ def levene_test(df):
     return lev_df
 
 
-def two_way_anova(df):
-    """Two-way ANOVA: language × model, per subscale. Sum-coded."""
-    print("\n  Two-way ANOVA (language × model):")
-    rows = []
-    for sub in SUB_ORDER:
-        sub_df = df[df["subscale"] == sub]
-        fit = ols("score ~ C(lang, Sum) * C(model, Sum)", data=sub_df).fit()
-        table = anova_lm(fit, typ=2)
-
-        for effect, label in [
-            ("C(lang, Sum)", "Language"),
-            ("C(model, Sum)", "Model"),
-            ("C(lang, Sum):C(model, Sum)", "Lang. × Model"),
-        ]:
-            if effect in table.index:
-                f_val = table.loc[effect, "F"]
-                p_val = table.loc[effect, "PR(>F)"]
-                df_eff = int(table.loc[effect, "df"])
-                df_res = int(table.loc["Residual", "df"])
-                rows.append({
-                    "Subscale": sub,
-                    "Effect": label,
-                    "F": round(f_val, 3),
-                    "df": f"{df_eff}, {df_res}",
-                    "p-value": format_p(p_val),
-                })
-                print(f"    {sub} {label}: F = {f_val:.3f}, p = {p_val:.4f}")
-
-    anova_df = pd.DataFrame(rows)
-    save_latex(anova_df, "two_way_anova.tex",
-               caption="Two-way ANOVA (language $\\times$ model) per subscale, sum-coded.",
-               label="tab:anova")
-    return anova_df
-
-
-def global_tests(df):
+def assumption_checks(df):
     print("\n" + "=" * 70)
-    print("2. GLOBAL TESTS")
+    print("2. ASSUMPTION CHECKS")
     print("=" * 70)
     qq_plots(df)
-    lev = levene_test(df)
-    anova = two_way_anova(df)
-    return anova
+    levene_test(df)
 
 
 # ══════════════════════════════════════════════════════════════════════════════
-# 3. PER-MODEL TESTS
+# 3. KRUSKAL-WALLIS
 # ══════════════════════════════════════════════════════════════════════════════
 
-def kruskal_wallis_per_model(df):
+def kruskal_wallis(df):
     """Kruskal-Wallis: language effect per model × subscale. BH-corrected."""
-    print("\n  Kruskal-Wallis (language effect, per model × subscale):")
+    print("\n" + "=" * 70)
+    print("3. KRUSKAL-WALLIS (language effect per model)")
+    print("=" * 70)
+
     rows = []
     for model in sorted(df["model"].unique()):
         md = df[df["model"] == model]
+        langs = sorted(md["lang"].unique())
         for sub in SUB_ORDER:
             sub_df = md[md["subscale"] == sub]
             groups = [g["score"].values for _, g in sub_df.groupby("lang")]
@@ -366,158 +305,12 @@ def kruskal_wallis_per_model(df):
                 h, p = stats.kruskal(*groups)
                 rows.append({
                     "Model": model, "Subscale": sub,
+                    "n_langs": len(langs),
                     "H": round(h, 3), "p_raw": p,
                 })
 
     if not rows:
-        return pd.DataFrame()
-
-    raw_ps = np.array([r["p_raw"] for r in rows])
-    adj_ps = benjamini_hochberg(raw_ps)
-    for r, pa in zip(rows, adj_ps):
-        r["p (raw)"] = format_p(r.pop("p_raw"))
-        r["p (BH)"] = format_p(pa)
-        sig = "Yes" if pa < 0.05 else ""
-        r["sig"] = sig
-        print(f"    {r['Model']} {r['Subscale']}: H = {r['H']}, "
-              f"p(raw) = {r['p (raw)']}, p(BH) = {r['p (BH)']} {sig}")
-
-    kw_df = pd.DataFrame(rows)
-    save_latex(kw_df, "kruskal_wallis.tex",
-               caption="Kruskal--Wallis test for language effect per model and subscale (BH-corrected).",
-               label="tab:kruskal")
-    return kw_df
-
-
-def wilcoxon_pairwise(df, anova_df):
-    """Wilcoxon signed-rank: pairwise language comparison, paired by item.
-
-    Only runs for model × subscale combinations where the ANOVA indicated
-    a significant language effect (raw p < 0.05) or interaction.
-    """
-    print("\n  Wilcoxon signed-rank (paired by item, per model × subscale):")
-
-    # Determine which subscales have significant language or interaction effect
-    sig_subs = set()
-    if anova_df is not None:
-        for _, row in anova_df.iterrows():
-            if row["Effect"] in ("Language", "Lang. × Model"):
-                p_str = row["p-value"].replace("$", "").replace("<", "")
-                try:
-                    p_val = float(p_str)
-                except ValueError:
-                    p_val = 0.0  # "<0.001" → significant
-                if p_val < 0.05:
-                    sig_subs.add(row["Subscale"])
-
-    if not sig_subs:
-        print("    No significant language/interaction effect in ANOVA — skipping.")
-        return pd.DataFrame()
-
-    print(f"    Running for subscales with significant ANOVA language/interaction: {sig_subs}")
-
-    models = sorted(df["model"].unique())
-    languages = sorted(df["lang"].unique())
-    all_records = []
-
-    for model in models:
-        md = df[df["model"] == model]
-        for sub in SUB_ORDER:
-            if sub not in sig_subs:
-                continue
-            sub_df = md[md["subscale"] == sub]
-            pivot = sub_df.pivot_table(index="item", columns="lang", values="score",
-                                       aggfunc="first")
-            pairs = list(combinations(languages, 2))
-            records = []
-            raw_ps = []
-
-            for l1, l2 in pairs:
-                if l1 not in pivot.columns or l2 not in pivot.columns:
-                    continue
-                common = pivot[[l1, l2]].dropna().index
-                if len(common) < 3:
-                    continue
-                v1 = pivot.loc[common, l1].values
-                v2 = pivot.loc[common, l2].values
-                diff = v1 - v2
-
-                try:
-                    w, p = stats.wilcoxon(diff, alternative="two-sided")
-                except Exception:
-                    continue
-
-                records.append({
-                    "Model": model, "Subscale": sub,
-                    "Pair": f"{l1} vs {l2}",
-                    "W": round(w, 1), "p_raw": p,
-                    "n": len(common),
-                    "mean_diff": round(np.mean(diff), 3),
-                })
-                raw_ps.append(p)
-
-            if not records:
-                continue
-
-            # BH within this model × subscale
-            adj = benjamini_hochberg(np.array(raw_ps))
-            for rec, pa in zip(records, adj):
-                rec["p (raw)"] = format_p(rec.pop("p_raw"))
-                rec["p (BH)"] = format_p(pa)
-                rec["sig"] = "*" if pa < 0.05 else ""
-                all_records.append(rec)
-
-    if all_records:
-        wil_df = pd.DataFrame(all_records)
-        display_cols = ["Model", "Subscale", "Pair", "W", "mean_diff",
-                        "p (raw)", "p (BH)", "sig"]
-        wil_df = wil_df[display_cols]
-        save_latex(wil_df, "wilcoxon_pairwise.tex",
-                   caption="Wilcoxon signed-rank pairwise language comparisons "
-                           "(paired by item, BH-corrected within model $\\times$ subscale).",
-                   label="tab:wilcoxon")
-
-        sig_df = wil_df[wil_df["sig"] == "*"].drop(columns=["sig"])
-        if not sig_df.empty:
-            save_latex(sig_df, "wilcoxon_significant.tex",
-                       caption="Significant pairwise language differences (BH $p < 0.05$).",
-                       label="tab:wilcoxon-sig")
-            print(f"    {len(sig_df)} significant pairs found.")
-        else:
-            print("    No pairs significant after BH correction.")
-
-        return wil_df
-    else:
-        print("    No valid paired comparisons.")
-        return pd.DataFrame()
-
-
-def wilcoxon_vs_neutral(df):
-    """Wilcoxon signed-rank vs midpoint (4) per language/model/subscale. BH-corrected."""
-    print("\n  Wilcoxon vs neutral (4.0), per language/model/subscale:")
-    rows = []
-    for model in sorted(df["model"].unique()):
-        for sub in SUB_ORDER:
-            for lang in sorted(df["lang"].unique()):
-                cell = df[
-                    (df["model"] == model) &
-                    (df["subscale"] == sub) &
-                    (df["lang"] == lang)
-                ]["score"]
-                if len(cell) < 3:
-                    continue
-                diff = cell.values - 4.0
-                try:
-                    w, p = stats.wilcoxon(diff, alternative="two-sided")
-                except Exception:
-                    continue
-                rows.append({
-                    "Model": model, "Subscale": sub, "Language": lang,
-                    "Mean": round(cell.mean(), 3),
-                    "W": round(w, 1), "p_raw": p,
-                })
-
-    if not rows:
+        print("  No valid tests.")
         return pd.DataFrame()
 
     raw_ps = np.array([r["p_raw"] for r in rows])
@@ -526,78 +319,97 @@ def wilcoxon_vs_neutral(df):
         r["p (raw)"] = format_p(r.pop("p_raw"))
         r["p (BH)"] = format_p(pa)
         r["sig"] = "*" if pa < 0.05 else ""
+        print(f"  {r['Model']} {r['Subscale']} ({r['n_langs']} langs): "
+              f"H = {r['H']}, p(raw) = {r['p (raw)']}, p(BH) = {r['p (BH)']} {r['sig']}")
 
-    mid_df = pd.DataFrame(rows)
-    save_latex(mid_df, "wilcoxon_neutral.tex",
-               caption=r"Wilcoxon signed-rank test vs.\ Likert midpoint (4.0), BH-corrected.",
-               label="tab:neutral")
-
-    n_sig = (mid_df["sig"] == "*").sum()
-    n_tot = len(mid_df)
-    print(f"    {n_sig}/{n_tot} cells significantly differ from neutral (BH)")
-    return mid_df
-
-
-def spearman_scale(df):
-    """Spearman's ρ and Pearson's r: model scale vs language effect size."""
-    print("\n  Spearman/Pearson: model scale vs language effect size:")
-    models = sorted(df["model"].unique())
-
-    if len(models) < 3:
-        print(f"    Only {len(models)} models — correlation is degenerate. Reporting descriptively.")
-
-    rows = []
-    for sub in SUB_ORDER:
-        sub_df = df[df["subscale"] == sub]
-        model_effects = []
-        for model in models:
-            md = sub_df[sub_df["model"] == model]
-            lang_means = md.groupby("lang")["score"].mean()
-            effect_sd = lang_means.std()
-            log_p = np.log10(MODEL_PARAMS.get(model, 1e9))
-            model_effects.append((log_p, effect_sd, model))
-
-        lps = [m[0] for m in model_effects]
-        effs = [m[1] for m in model_effects]
-
-        if len(set(lps)) >= 2:
-            rho, p_rho = stats.spearmanr(lps, effs) if len(lps) >= 3 else (np.nan, np.nan)
-            r, p_r = stats.pearsonr(lps, effs) if len(lps) >= 3 else (np.nan, np.nan)
-        else:
-            rho, p_rho, r, p_r = np.nan, np.nan, np.nan, np.nan
-
-        rows.append({
-            "Subscale": sub,
-            "Spearman rho": round(rho, 3) if not np.isnan(rho) else "---",
-            "p (rho)": format_p(p_rho),
-            "Pearson r": round(r, 3) if not np.isnan(r) else "---",
-            "p (r)": format_p(p_r),
-            "n_models": len(models),
-        })
-        for log_p, eff, model in model_effects:
-            print(f"    {sub} {model}: log10(params) = {log_p:.2f}, "
-                  f"lang effect SD = {eff:.3f}")
-
-    sp_df = pd.DataFrame(rows)
-    save_latex(sp_df, "scale_correlation.tex",
-               caption="Correlation between model scale (log-parameters) and "
-                       "language effect size (SD of language means).",
-               label="tab:scale")
-    return sp_df
-
-
-def per_model_tests(df, anova_df):
-    print("\n" + "=" * 70)
-    print("3. PER-MODEL TESTS")
-    print("=" * 70)
-    kruskal_wallis_per_model(df)
-    wilcoxon_pairwise(df, anova_df)
-    wilcoxon_vs_neutral(df)
-    spearman_scale(df)
+    kw_df = pd.DataFrame(rows)
+    save_latex(kw_df, "kruskal_wallis.tex",
+               caption="Kruskal--Wallis test for language effect per model "
+                       "and subscale (BH-corrected).",
+               label="tab:kruskal")
+    return kw_df
 
 
 # ══════════════════════════════════════════════════════════════════════════════
-# 4. PLOTS
+# 4. CROSS-LANGUAGE SPEARMAN
+# ══════════════════════════════════════════════════════════════════════════════
+
+def cross_language_spearman(df):
+    """Spearman correlation of item-level scores between language pairs.
+
+    For each language pair and subscale, scores are aligned by (item, model).
+    High rho means the two languages rank the same item-model combinations
+    similarly — i.e. shared response patterns across items.
+    """
+    print("\n" + "=" * 70)
+    print("4. CROSS-LANGUAGE SPEARMAN")
+    print("=" * 70)
+
+    languages = sorted(df["lang"].unique())
+    lang_pairs = list(combinations(languages, 2))
+
+    all_rows = []
+    for sub in SUB_ORDER:
+        sub_df = df[df["subscale"] == sub]
+        print(f"\n  --- {sub} ---")
+
+        for l1, l2 in lang_pairs:
+            d1 = sub_df[sub_df["lang"] == l1].set_index(["item", "model"])["score"]
+            d2 = sub_df[sub_df["lang"] == l2].set_index(["item", "model"])["score"]
+            common = d1.index.intersection(d2.index)
+            if len(common) < 5:
+                continue
+            rho, p = stats.spearmanr(d1.loc[common], d2.loc[common])
+            all_rows.append({
+                "Subscale": sub,
+                "Lang 1": l1, "Lang 2": l2,
+                "n": len(common),
+                "rho": round(rho, 3),
+                "p_raw": p,
+            })
+
+    if not all_rows:
+        print("  No valid pairs.")
+        return pd.DataFrame()
+
+    # BH across all tests
+    raw_ps = np.array([r["p_raw"] for r in all_rows])
+    adj_ps = benjamini_hochberg(raw_ps)
+    for r, pa in zip(all_rows, adj_ps):
+        r["p (raw)"] = format_p(r.pop("p_raw"))
+        r["p (BH)"] = format_p(pa)
+        r["sig"] = "*" if pa < 0.05 else ""
+
+    sp_df = pd.DataFrame(all_rows)
+    save_latex(sp_df[["Subscale", "Lang 1", "Lang 2", "n", "rho",
+                       "p (raw)", "p (BH)", "sig"]],
+               "cross_language_spearman.tex",
+               caption="Spearman correlation of item-level scores between "
+                       "language pairs (BH-corrected).",
+               label="tab:lang-spearman")
+
+    # Summary: mean rho per subscale
+    print("\n  Mean rho per subscale:")
+    for sub in SUB_ORDER:
+        sub_rows = [r for r in all_rows if r["Subscale"] == sub]
+        rhos = [r["rho"] for r in sub_rows]
+        n_sig = sum(1 for r in sub_rows if r["sig"] == "*")
+        print(f"    {sub}: mean rho = {np.mean(rhos):.3f}, "
+              f"{n_sig}/{len(sub_rows)} pairs significant (BH)")
+
+    # Summary: mean rho per language
+    print("\n  Mean rho per language (across all subscales):")
+    for lang in languages:
+        lang_rows = [r for r in all_rows
+                     if r["Lang 1"] == lang or r["Lang 2"] == lang]
+        rhos = [r["rho"] for r in lang_rows]
+        print(f"    {lang:<12}: mean rho = {np.mean(rhos):+.3f}")
+
+    return sp_df
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# 5. PLOTS
 # ══════════════════════════════════════════════════════════════════════════════
 
 def _draw_violin(data, languages, palette, title, filename):
@@ -637,7 +449,7 @@ def _draw_violin(data, languages, palette, title, filename):
     ax.set_xticks(positions)
     ax.set_xticklabels([languages[p] for p in positions], fontsize=10)
     ax.set_xlabel("Language", fontsize=12)
-    ax.set_ylabel("Expected Likert Score (1–7)", fontsize=12)
+    ax.set_ylabel("Expected Likert Score (1-7)", fontsize=12)
     ax.set_title(title, fontsize=13)
     ax.set_ylim(0.5, 7.5)
     ax.grid(axis="y", alpha=0.3)
@@ -675,7 +487,7 @@ def profile_plots(df):
         ax.set_ylim(0.5, 7.5)
         ax.grid(axis="y", alpha=0.3)
         if m_idx == 0:
-            ax.set_ylabel("Mean Score (1–7)", fontsize=11)
+            ax.set_ylabel("Mean Score (1-7)", fontsize=11)
 
     handles, labels = axes[0][0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="upper right", bbox_to_anchor=(1.12, 0.95),
@@ -690,14 +502,16 @@ def profile_plots(df):
 
 def make_plots(df):
     print("\n" + "=" * 70)
-    print("4. PLOTS")
+    print("5. PLOTS")
     print("=" * 70)
     languages = sorted(df["lang"].unique())
     palette = sns.color_palette("muted", len(languages))
 
     # Per-model violins
     for model in sorted(df["model"].unique()):
-        _draw_violin(df[df["model"] == model], languages, palette,
+        md = df[df["model"] == model]
+        model_langs = sorted(md["lang"].unique())
+        _draw_violin(md, model_langs, palette[:len(model_langs)],
                      title=f"FWI Scores by Language — {model}",
                      filename=f"violin_{model.replace(':','_').replace('.','_')}.png")
 
@@ -721,13 +535,10 @@ def main():
 
     ensure_dirs()
 
-    # Load all data
+    # Load all data (no cell exclusion yet)
     print(f"Loading: {DATA_PATH}")
     df_all = load_and_score(DATA_PATH, cell_mean_ood_threshold=1.0)
     df_all = add_subscale(df_all)
-    df_all["log_params"] = df_all["model"].map(
-        {k: np.log10(v) for k, v in MODEL_PARAMS.items()}
-    )
 
     if df_all.empty:
         print("No data. Exiting.")
@@ -736,24 +547,22 @@ def main():
     print(f"All models: {sorted(df_all['model'].unique())}")
     print(f"Total observations: {len(df_all)}")
 
-    # 1. QC gate
+    # 1. QC — cell-level exclusion + Cochran's Q
     df, excluded = quality_control(df_all)
     if df.empty:
-        print("All models excluded. Exiting.")
+        print("All data excluded. Exiting.")
         return
 
-    print(f"\n{'='*70}")
-    print("ANALYSIS (surviving models)")
-    print(f"{'='*70}")
-    print_summary(df)
+    # 2. Assumption checks
+    assumption_checks(df)
 
-    # 2. Global tests
-    anova_df = global_tests(df)
+    # 3. Kruskal-Wallis
+    kruskal_wallis(df)
 
-    # 3. Per-model tests
-    per_model_tests(df, anova_df)
+    # 4. Cross-language Spearman
+    cross_language_spearman(df)
 
-    # 4. Plots
+    # 5. Plots
     make_plots(df)
 
     print(f"\n{'='*70}")

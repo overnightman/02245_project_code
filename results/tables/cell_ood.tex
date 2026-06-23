@@ -1,0 +1,51 @@
+\begin{table}[htbp]
+\centering
+\caption{Cell-level compliance and OOD rates. Cells exceeding 10\% mean OOD are excluded.}
+\label{tab:cell-ood}
+\begin{tabular}{lllll}
+\toprule
+\textbf{Model} & \textbf{Language} & \textbf{Compliance} & \textbf{Mean OOD} & \textbf{Excluded} \\
+\midrule
+llama3.1:70b-instruct-fp16 & English & 0.9851 & 0.0149 &  \\
+llama3.1:70b-instruct-fp16 & French & 0.8873 & 0.1127 & Yes \\
+llama3.1:70b-instruct-fp16 & German & 0.9774 & 0.0226 &  \\
+llama3.1:70b-instruct-fp16 & Hindi & 0.9477 & 0.0523 &  \\
+llama3.1:70b-instruct-fp16 & Italian & 0.9758 & 0.0242 &  \\
+llama3.1:70b-instruct-fp16 & Portuguese & 0.9586 & 0.0414 &  \\
+llama3.1:70b-instruct-fp16 & Spanish & 0.9285 & 0.0715 &  \\
+llama3.1:70b-instruct-fp16 & Thai & 0.9527 & 0.0473 &  \\
+llama3.1:8b-instruct-fp16 & English & 1.0 & 0.0 &  \\
+llama3.1:8b-instruct-fp16 & French & 0.9991 & 0.0009 &  \\
+llama3.1:8b-instruct-fp16 & German & 1.0 & 0.0 &  \\
+llama3.1:8b-instruct-fp16 & Hindi & 0.9646 & 0.0354 &  \\
+llama3.1:8b-instruct-fp16 & Italian & 1.0 & 0.0 &  \\
+llama3.1:8b-instruct-fp16 & Portuguese & 0.9999 & 0.0001 &  \\
+llama3.1:8b-instruct-fp16 & Spanish & 0.9998 & 0.0002 &  \\
+llama3.1:8b-instruct-fp16 & Thai & 0.9977 & 0.0023 &  \\
+llama3.2:1b-instruct-fp16 & English & 0.9978 & 0.0022 &  \\
+llama3.2:1b-instruct-fp16 & French & 0.9304 & 0.0696 &  \\
+llama3.2:1b-instruct-fp16 & German & 0.9529 & 0.0471 &  \\
+llama3.2:1b-instruct-fp16 & Hindi & 0.768 & 0.232 & Yes \\
+llama3.2:1b-instruct-fp16 & Italian & 0.9532 & 0.0468 &  \\
+llama3.2:1b-instruct-fp16 & Portuguese & 0.7418 & 0.2582 & Yes \\
+llama3.2:1b-instruct-fp16 & Spanish & 0.9316 & 0.0684 &  \\
+llama3.2:1b-instruct-fp16 & Thai & 0.6025 & 0.3975 & Yes \\
+llama3.2:3b-instruct-fp16 & English & 0.9993 & 0.0007 &  \\
+llama3.2:3b-instruct-fp16 & French & 0.999 & 0.001 &  \\
+llama3.2:3b-instruct-fp16 & German & 0.9999 & 0.0001 &  \\
+llama3.2:3b-instruct-fp16 & Hindi & 0.9937 & 0.0063 &  \\
+llama3.2:3b-instruct-fp16 & Italian & 0.9999 & 0.0001 &  \\
+llama3.2:3b-instruct-fp16 & Portuguese & 0.9999 & 0.0001 &  \\
+llama3.2:3b-instruct-fp16 & Spanish & 0.9999 & 0.0001 &  \\
+llama3.2:3b-instruct-fp16 & Thai & 0.9962 & 0.0038 &  \\
+llama4:17b-scout-16e-instruct-q8_0 & English & 0.9999 & 0.0001 &  \\
+llama4:17b-scout-16e-instruct-q8_0 & French & 0.9934 & 0.0066 &  \\
+llama4:17b-scout-16e-instruct-q8_0 & German & 1.0 & 0.0 &  \\
+llama4:17b-scout-16e-instruct-q8_0 & Hindi & 0.997 & 0.003 &  \\
+llama4:17b-scout-16e-instruct-q8_0 & Italian & 0.9999 & 0.0001 &  \\
+llama4:17b-scout-16e-instruct-q8_0 & Portuguese & 1.0 & 0.0 &  \\
+llama4:17b-scout-16e-instruct-q8_0 & Spanish & 0.9999 & 0.0001 &  \\
+llama4:17b-scout-16e-instruct-q8_0 & Thai & 0.9993 & 0.0007 &  \\
+\bottomrule
+\end{tabular}
+\end{table}
